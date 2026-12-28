@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Дисциплина: Квест — браузерная игра о фокусе, энергии и маленьких ежедневных победах.">
+  <title>Дисциплина: Квест</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="game.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Личная игра о самодисциплине</p>
+        <h1>Дисциплина: Квест</h1>
+        <p class="hero-copy">Выбирайте задания, удерживайте фокус и улучшайте свой ритуал. Маленькие шаги дают опыт и монеты.</p>
+      </div>
+      <button id="reset-button" class="button ghost" type="button">Новая игра</button>
+    </header>
+
+    <section class="stats-grid" aria-label="Статистика игрока">
+      <article class="stat-card">
+        <span>Уровень</span>
+        <strong id="level">1</strong>
+      </article>
+      <article class="stat-card">
+        <span>Опыт</span>
+        <strong id="xp">0 XP</strong>
+      </article>
+      <article class="stat-card">
+        <span>Монеты</span>
+        <strong id="coins">0</strong>
+      </article>
+      <article class="stat-card energy-card">
+        <span>Энергия</span>
+        <strong id="energy">100</strong>
+        <progress id="energy-bar" max="100" value="100"></progress>
+      </article>
+      <article class="stat-card">
+        <span>Серия</span>
+        <strong id="streak">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Завершено</span>
+        <strong id="completed">0</strong>
+      </article>
+    </section>
+
+    <main class="game-layout">
+      <div class="main-column">
+        <section class="panel current-panel" aria-labelledby="current-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Фокус-таймер</p>
+              <h2 id="current-heading">Текущее задание</h2>
+            </div>
+            <span id="current-status" class="status-pill">Ожидание</span>
+          </div>
+          <div id="current-empty" class="empty-state">
+            Выберите задание ниже, чтобы запустить таймер.
+          </div>
+          <div id="current-active" hidden>
+            <h3 id="current-title"></h3>
+            <p id="current-meta" class="muted"></p>
+            <div id="timer" class="timer" aria-live="off">0:20</div>
+            <progress id="timer-progress" max="1" value="1" aria-label="Оставшееся время"></progress>
+            <div class="button-row">
+              <button id="toggle-timer" class="button primary" type="button">Продолжить</button>
+              <button id="give-up-button" class="button danger" type="button">Сдаться</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="tasks-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Доступные действия</p>
+              <h2 id="tasks-heading">Задания</h2>
+            </div>
+            <span class="hint">3 слота</span>
+          </div>
+          <div id="task-list" class="task-list"></div>
+        </section>
+      </div>
+
+      <aside class="side-column">
+        <section class="panel" aria-labelledby="rest-heading">
+          <p class="eyebrow">Восстановление</p>
+          <h2 id="rest-heading">Отдых</h2>
+          <p class="muted">Отдых восстанавливает энергию, но обнуляет серию.</p>
+          <button id="rest-button" class="button secondary" type="button">Отдохнуть</button>
+        </section>
+
+        <section class="panel" aria-labelledby="upgrades-heading">
+          <p class="eyebrow">Постоянные бонусы</p>
+          <h2 id="upgrades-heading">Улучшения</h2>
+          <div id="upgrade-list" class="upgrade-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="log-heading">
+          <p class="eyebrow">Лента событий</p>
+          <h2 id="log-heading">Дневник</h2>
+          <ul id="event-log" class="event-log"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <footer>
+      Прогресс сохраняется в этом браузере. Игра не требует регистрации и внешних сервисов.
+    </footer>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

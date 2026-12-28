@@ -3,112 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Дисциплина: Квест — браузерная игра о фокусе, энергии и маленьких ежедневных победах.">
-  <title>Дисциплина: Квест</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="game.js" defer></script>
-  <script src="app.js" defer></script>
+  <meta name="description" content="Discipline PvP — локальная игра на скорость для двух игроков на одном экране.">
+  <title>Discipline PvP</title>
+  <link rel="stylesheet" href="pvp.css">
+  <script src="pvp.js" defer></script>
+  <script src="pvp-app.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <header class="hero">
       <div>
-        <p class="eyebrow">Личная игра о самодисциплине</p>
-        <h1>Дисциплина: Квест</h1>
-        <p class="hero-copy">Выбирайте задания, удерживайте фокус и улучшайте свой ритуал. Маленькие шаги дают опыт и монеты.</p>
+        <p class="eyebrow">Локальный PvP · 2 игрока · один экран</p>
+        <h1>Discipline PvP</h1>
+        <p class="hero-copy">Два игрока. Один ритуал. Побеждает тот, кто быстрее завершит все шаги.</p>
       </div>
-      <button id="reset-button" class="button ghost" type="button">Новая игра</button>
+      <button id="reset-button" class="button ghost" type="button">Сбросить</button>
     </header>
 
-    <section class="stats-grid" aria-label="Статистика игрока">
-      <article class="stat-card">
-        <span>Уровень</span>
-        <strong id="level">1</strong>
-      </article>
-      <article class="stat-card">
-        <span>Опыт</span>
-        <strong id="xp">0 XP</strong>
-      </article>
-      <article class="stat-card">
-        <span>Монеты</span>
-        <strong id="coins">0</strong>
-      </article>
-      <article class="stat-card energy-card">
-        <span>Энергия</span>
-        <strong id="energy">100</strong>
-        <progress id="energy-bar" max="100" value="100"></progress>
-      </article>
-      <article class="stat-card">
-        <span>Серия</span>
-        <strong id="streak">0</strong>
-      </article>
-      <article class="stat-card">
-        <span>Завершено</span>
-        <strong id="completed">0</strong>
-      </article>
-    </section>
+    <main>
+      <section id="setup-panel" class="panel setup-panel" aria-labelledby="setup-heading">
+        <p class="eyebrow">Настройка матча</p>
+        <h2 id="setup-heading">Кто будет сражаться?</h2>
+        <form id="setup-form" class="setup-form">
+          <label class="field">
+            <span>Игрок 1</span>
+            <input id="player-1-name" name="player1" type="text" maxlength="24" value="Игрок 1" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Игрок 2</span>
+            <input id="player-2-name" name="player2" type="text" maxlength="24" value="Игрок 2" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Количество шагов</span>
+            <select id="task-count" name="taskCount">
+              <option value="3" selected>3 шага</option>
+              <option value="4">4 шага</option>
+              <option value="5">5 шагов</option>
+              <option value="6">6 шагов</option>
+            </select>
+          </label>
+          <button class="button primary start-button" type="submit">Начать матч</button>
+        </form>
+      </section>
 
-    <main class="game-layout">
-      <div class="main-column">
-        <section class="panel current-panel" aria-labelledby="current-heading">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">Фокус-таймер</p>
-              <h2 id="current-heading">Текущее задание</h2>
+      <section id="match-panel" class="match-panel" aria-label="PvP-матч" hidden>
+        <section id="result-panel" class="result-panel" aria-live="polite" hidden>
+          <p class="eyebrow">Матч завершён</p>
+          <h2 id="result-title"></h2>
+          <p id="result-meta" class="muted"></p>
+          <div class="button-row">
+            <button id="rematch-button" class="button primary" type="button">Реванш</button>
+            <button id="settings-button" class="button ghost" type="button">Настроить матч</button>
+          </div>
+        </section>
+
+        <div class="versus-grid">
+          <article id="player-card-0" class="player-card player-one">
+            <div class="player-card-header">
+              <span class="player-badge">P1</span>
+              <h2 id="player-name-0"></h2>
             </div>
-            <span id="current-status" class="status-pill">Ожидание</span>
-          </div>
-          <div id="current-empty" class="empty-state">
-            Выберите задание ниже, чтобы запустить таймер.
-          </div>
-          <div id="current-active" hidden>
-            <h3 id="current-title"></h3>
-            <p id="current-meta" class="muted"></p>
-            <div id="timer" class="timer" aria-live="off">0:20</div>
-            <progress id="timer-progress" max="1" value="1" aria-label="Оставшееся время"></progress>
+            <div id="player-time-0" class="player-time" aria-live="off">0.0 с</div>
+            <p id="player-step-0" class="muted"></p>
+            <div class="current-ritual">
+              <span>Текущий шаг</span>
+              <strong id="player-task-0"></strong>
+            </div>
+            <progress id="player-progress-0" max="3" value="0" aria-label="Прогресс игрока 1"></progress>
             <div class="button-row">
-              <button id="toggle-timer" class="button primary" type="button">Продолжить</button>
-              <button id="give-up-button" class="button danger" type="button">Сдаться</button>
+              <button class="button primary" type="button" data-player="0" data-action="complete">Готово</button>
+              <button class="button ghost" type="button" data-player="0" data-action="penalty">+5 сек</button>
             </div>
-          </div>
-        </section>
+          </article>
 
-        <section class="panel" aria-labelledby="tasks-heading">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">Доступные действия</p>
-              <h2 id="tasks-heading">Задания</h2>
+          <div class="versus-divider" aria-hidden="true">VS</div>
+
+          <article id="player-card-1" class="player-card player-two">
+            <div class="player-card-header">
+              <span class="player-badge">P2</span>
+              <h2 id="player-name-1"></h2>
             </div>
-            <span class="hint">3 слота</span>
-          </div>
-          <div id="task-list" class="task-list"></div>
-        </section>
-      </div>
+            <div id="player-time-1" class="player-time" aria-live="off">0.0 с</div>
+            <p id="player-step-1" class="muted"></p>
+            <div class="current-ritual">
+              <span>Текущий шаг</span>
+              <strong id="player-task-1"></strong>
+            </div>
+            <progress id="player-progress-1" max="3" value="0" aria-label="Прогресс игрока 2"></progress>
+            <div class="button-row">
+              <button class="button primary" type="button" data-player="1" data-action="complete">Готово</button>
+              <button class="button ghost" type="button" data-player="1" data-action="penalty">+5 сек</button>
+            </div>
+          </article>
+        </div>
+      </section>
 
-      <aside class="side-column">
-        <section class="panel" aria-labelledby="rest-heading">
-          <p class="eyebrow">Восстановление</p>
-          <h2 id="rest-heading">Отдых</h2>
-          <p class="muted">Отдых восстанавливает энергию, но обнуляет серию.</p>
-          <button id="rest-button" class="button secondary" type="button">Отдохнуть</button>
-        </section>
-
-        <section class="panel" aria-labelledby="upgrades-heading">
-          <p class="eyebrow">Постоянные бонусы</p>
-          <h2 id="upgrades-heading">Улучшения</h2>
-          <div id="upgrade-list" class="upgrade-list"></div>
-        </section>
-
-        <section class="panel" aria-labelledby="log-heading">
-          <p class="eyebrow">Лента событий</p>
-          <h2 id="log-heading">Дневник</h2>
-          <ul id="event-log" class="event-log"></ul>
-        </section>
-      </aside>
+      <section class="panel rules-panel" aria-labelledby="rules-heading">
+        <p class="eyebrow">Как играть</p>
+        <h2 id="rules-heading">Три шага до победы</h2>
+        <div class="rules-grid">
+          <article>
+            <span>01</span>
+            <h3>Настройте матч</h3>
+            <p>Введите имена и выберите длину общего ритуала.</p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>Выполняйте шаги</h3>
+            <p>Делайте задания в реальной жизни и нажимайте «Готово».</p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Финишируйте первым</h3>
+            <p>Первый, кто завершит все шаги, побеждает. Сбой стоит +5 сек.</p>
+          </article>
+        </div>
+      </section>
     </main>
 
     <footer>
-      Прогресс сохраняется в этом браузере. Игра не требует регистрации и внешних сервисов.
+      Локальный PvP без регистрации и внешних сервисов. <a href="classic.html">Классический режим</a>.
     </footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
